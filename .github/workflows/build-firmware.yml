@@ -208,10 +208,9 @@ jobs:
                       /usr/local/share/boost /opt/hostedtoolcache/CodeQL
           sudo docker image prune -af >/dev/null 2>&1 || true
 
-          # 7 GB 内存跑 -j4 偶发 OOM（尤其 golang/rust 包），加 swap 兜底。
-          # 新版 runner 镜像可能已经预置并启用了 /swapfile，此时再 fallocate
-          # 同一个文件会得到 ETXTBSY（Text file busy），dd 也一样，所以先看
-          # 现成的 swap 够不够用，不够才解除占用后重建。
+          # 新版公开仓库 runner 为 4 vCPU / 16 GB 内存，并预置约 7 GiB swap；
+          # 这里只在现有 swap 不足 3 GiB 时补建 /swapfile，避免和镜像预置的
+          # /swapfile 冲突（fallocate/dd 同一文件会得到 ETXTBSY）。
           swap_mb=$(free -m | awk '/^Swap:/ {print $2}')
           if [ "${swap_mb:-0}" -ge 3072 ]; then
             echo "runner 已有 ${swap_mb} MiB swap，跳过创建"
