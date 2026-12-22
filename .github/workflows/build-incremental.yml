@@ -95,7 +95,7 @@ permissions:
 env:
   TZ: Asia/Shanghai
   GIT_TERMINAL_PROMPT: '0'
-  DEFAULT_REPO: nKsyn/ZWRT
+  DEFAULT_REPO: fxfall/ZWRT
   # 归一化用的固定时间（2000-01-01Z）：只要早于快照里的 stamp 就行
   NORM_EPOCH: '946684800'
 
