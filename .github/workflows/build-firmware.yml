@@ -13,12 +13,12 @@ on:
         description: '源码仓库（owner/name 或 GitHub 链接，如 nKsyn/ZWRT、https://github.com/fxfall/ZWRT.git）'
         required: false
         type: string
-        default: nKsyn/ZWRT
+        default: https://github.com/fxfall/ZWRT
       branch:
         description: '要编译的分支/标签/commit（如 master、hx5-9salite、v1.4.0）'
         required: true
         type: string
-        default: master
+        default: next
       device:
         description: '目标机型（Target Profile）'
         required: true
