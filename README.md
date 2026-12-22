@@ -31,15 +31,17 @@ Release 建在**本仓库**（不是源码仓库）：runner 的 `GITHUB_TOKEN` 
 
 | 参数 | 必填 | 说明 |
 | :--- | :--- | :--- |
-| `repo` | 否 | 源码仓库，默认 `nKsyn/ZWRT`。支持 `owner/name`、`https://github.com/owner/name`、`https://github.com/owner/name.git`、`git@github.com:owner/name.git` 四种写法，前后空格和结尾 `/` 会自动去掉 |
-| `branch` | 是 | 该仓库的分支 / 标签 / commit，默认 `master`，例如 `hx5-9salite`、`v1.4.0`、`2abd06b`。填错会在第一步直接列出可用分支 |
-| `device` | 是 | 目标机型：`cmdc_hx5-9salite`、`zte_zxslc-sr1010`、`zte_zxslc-sr1010-max`、`star_sg350h`、`zte_f7005mv3`、`zte_g7615` |
+| `repo` | 否 | 源码仓库，默认 `https://github.com/fxfall/ZWRT`。支持 `owner/name`、`https://github.com/owner/name`、`https://github.com/owner/name.git`、`git@github.com:owner/name.git` 四种写法，前后空格和结尾 `/` 会自动去掉 |
+| `branch` | 是 | 该仓库的分支 / 标签 / commit，默认 `next`，例如 `master`、`hx5-9salite`、`v1.4.0`、`2abd06b`。填错会在第一步直接列出可用分支 |
+| `device` | 是 | 目标机型（与 `fxfall/ZWRT` `next` 分支的 `TARGET_DEVICES` 同步，共 32 个）：`cmdc_hx5-9salite`、`zte_zxslc-sr1010`、`zte_zxslc-sr1010-max`、`star_sg350h`、`zte_f7005mv3`、`zte_g7615`、`cmcc_fxm6000`、`cmdc_dcmg150`、`cmdc_hx5-fm1pro`、`skyworth_sk-d840l`、`skyworth_sk-d840n`、`skyworth_sk-d841n`、`skyworth_sk-d847n`、`skyworth_sk-d849n-cu`、`star_sg651h`、`star_sg659hz`、`zte_f7005tv3`、`zte_f7015mv3`、`zte_f7015tv3`、`zte_f7015uv3b`、`zte_f7615mv3`、`zte_f7615mv30`、`zte_f7615uv3b`、`zte_g100s-17n3`、`zte_g7606v6`、`zte_g7611v2`、`zte_g7615a`、`zte_g7615av5`、`zte_g7615v2`、`zte_g7715v5`、`zte_hx5_fm1pro`、`zte_zxslc-sr7420` |
 | `packages` | 否 | 附加软件包，空格或逗号分隔，`-` 前缀表示关闭，如 `luci-app-ttyd htop -luci-app-upnp` |
 | `extra_feeds` | 否 | 追加 feed，每行一条 `src-git`，如 `src-git small https://github.com/kenzok8/small-package` |
 | `with_initramfs` | 否 | 同时产出 ramdisk / `initramfs-factory.bin` |
 | `extra_config` | 否 | 追加任意 `.config` 行，高级用法 |
 | `publish_release` | 否 | 默认勾选：产物作为原始文件发布到 Release。取消勾选则改为上传 Artifact（压缩级别 0） |
 | `build_cache` | 否 | 整树编译缓存：`off`（默认）不碰；`restore` 先展开上次快照再增量编译；`save` 编完存一份；`restore+save` 两者都做。详见下一节 |
+
+其中 `cmcc_fxm6000`、`star_sg651h`、`star_sg659hz`、`zte_g100s-17n3`、`zte_g7611v2` 在源码中设了 `IMAGES :=`（暂未开放正式刷机镜像，目前仅有 initramfs）。
 
 ## 编译缓存
 
@@ -94,7 +96,11 @@ ccache 是第三样东西，只省"编译单个文件"的时间，上限压到 1
 
 ## 维护
 
-- 换源码仓库不用改 workflow，填 `repo` 即可；`nKsyn/ZWRT` 只是默认值（`env.DEFAULT_REPO`）；
+- 换源码仓库不用改 workflow，填 `repo` 即可；输入框默认 `https://github.com/fxfall/ZWRT`，
+  `env.DEFAULT_REPO` 是留空时的兜底；
+- 机型列表来自 `fxfall/ZWRT` `next` 分支的 `target/linux/zte/image/`
+  （`routers.mk`、`pon-onus.mk`、`boards/community/*.mk`）；上游新增机型时，同步更新
+  `build-firmware.yml` 中的 `options` 与 `ALLOWED` 两处；
 - 编译私有仓库：在本仓库 `Settings → Secrets → Actions` 加 `SRC_TOKEN`（对该源码仓库有读
   权限的 PAT），workflow 会自动用它做 API 检查和检出；
 - 本仓库是 public，Actions 不计入私有仓库的免费额度；
